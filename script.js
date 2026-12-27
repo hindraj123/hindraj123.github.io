@@ -62,9 +62,11 @@
     const off = document.createElement('canvas'); off.width = W; off.height = H;
     const o = off.getContext('2d', { willReadFrequently: true });
     const box = $('home').getBoundingClientRect();
-    const big = Math.min(box.width - (small ? 24 : 64), small ? 700 : 1200) / lines[0].length / 0.6;
+    // Fit the name into the space above the text, whatever the screen
+    const free = document.querySelector('.intro').getBoundingClientRect().top - box.top;
+    const big = Math.min(Math.min(box.width - (small ? 24 : 64), small ? 700 : 1200) / lines[0].length / 0.6, (free - 28) / ((lines.length - 1) * 1.08 + 0.85));
     o.font = `800 ${big}px "JetBrains Mono", monospace`; o.textAlign = 'center'; o.textBaseline = 'middle';
-    lines.forEach((l, i) => o.fillText(l, box.left + box.width / 2, box.top + box.height * 0.38 + (i - (lines.length - 1) / 2) * big * 1.08));
+    lines.forEach((l, i) => o.fillText(l, box.left + box.width / 2, box.top + Math.min(box.height * 0.38, free / 2) + (i - (lines.length - 1) / 2) * big * 1.08));
     const data = o.getImageData(0, 0, W, H).data, cells = [];
     for (let y = lh / 2; y < H; y += lh) for (let x = cw / 2; x < W; x += cw) {
       if (data[(Math.floor(y) * W + Math.floor(x)) * 4 + 3] > 110) {
